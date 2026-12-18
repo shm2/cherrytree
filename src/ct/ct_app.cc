@@ -213,6 +213,17 @@ void CtApp::_on_startup()
 #else
     _rIcontheme = Gtk::IconTheme::get_default();
     _rIcontheme->append_search_path(user_dir_icons.string());
+
+    // Keep dynamic icons separate from theme overrides (which Preferences can reset).
+    fs::path custom_icons = config_dir / "custom-icons";
+#if defined(_WIN32)
+    // The portable and installed Windows builds share the requested per-user directory.
+    if (const gchar* appdata = g_getenv("APPDATA"); appdata && *appdata) {
+        custom_icons = fs::path(appdata) / CtConst::APP_NAME / "custom-icons";
+    }
+#endif
+    const std::string custom_cache = ct_load_user_icons(custom_icons.string(), CtStockIcon::userIcons);
+    if (!custom_cache.empty()) _rIcontheme->append_search_path(custom_cache);
 #endif
     _rIcontheme->add_resource_path("/icons/");
     //_print_gresource_icons();
