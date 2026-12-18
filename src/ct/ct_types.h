@@ -39,6 +39,7 @@
 #include <gtkmm/textbuffer.h>
 #include "ct_xml_compat.h"
 #include "ct_const.h"
+#include "ct_user_icons.h"
 
 namespace fs {
 class path;
@@ -315,16 +316,34 @@ struct CtBackupEncryptData
 
 struct CtStockIcon
 {
+    static inline CtUserIconRegistry userIcons;
+
     static const gchar* at(const size_t i) {
         if (i < CtConst::_NODE_CUSTOM_ICONS.size()) {
             const gchar* retVal = CtConst::_NODE_CUSTOM_ICONS.at(i);
-            if (retVal) {
-                return retVal;
-            }
+            if (retVal) return retVal;
+        }
+        else if (i <= CtUserIconRegistry::last_id) {
+            if (const char* retVal = userIcons.available_icon(static_cast<int>(i))) return retVal;
         }
         return CtConst::_NODE_CUSTOM_ICONS.at(CtConst::NODE_ICON_NO_ICON_ID);
     }
+
+    // Missing custom files still have valid reserved IDs, but render the no-icon fallback.
+    static bool is_valid(const size_t i) {
+        return (i > 0 && i < CtConst::_NODE_CUSTOM_ICONS.size()) ||
+            (i <= CtUserIconRegistry::last_id && userIcons.contains(static_cast<int>(i)));
+    }
+
+    // Existing stock count is retained for source compatibility.
     static size_t size() { return CtConst::_NODE_CUSTOM_ICONS.size(); }
+
+    static std::vector<int> ordered() {
+        auto result = CtConst::NODE_CUSTOM_ICONS_ORDERED;
+        const auto ids = userIcons.available_ids();
+        result.insert(result.end(), ids.begin(), ids.end());
+        return result;
+    }
 };
 
 struct CtExportOptions
