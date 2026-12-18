@@ -103,7 +103,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
     fg_colorbutton->set_sensitive(not nodeData.foregroundRgb24.empty());
 
     auto c_icon_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Use Selected Icon")});
-    c_icon_checkbutton->set_active(nodeData.customIconId > 0 and nodeData.customIconId < CtStockIcon::size());
+    c_icon_checkbutton->set_active(CtStockIcon::is_valid(nodeData.customIconId));
     auto c_icon_button = Gtk::manage(new Gtk::Button{});
     int currCustomIconId = c_icon_checkbutton->get_active() ? nodeData.customIconId : pCtConfig->lastIconSel;
     c_icon_button->set_child(*pCtMainWin->new_managed_image_from_stock(CtStockIcon::at(currCustomIconId), static_cast<Gtk::BuiltinIconSize>(GTK_ICON_SIZE_NORMAL)));
@@ -284,7 +284,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
         auto itemStore = CtChooseDialogListStore::create();
         int pathCurrIdx{0};
         int pathSelectIdx{0};
-        for (const auto i : CtConst::NODE_CUSTOM_ICONS_ORDERED) {
+        for (const auto i : CtStockIcon::ordered()) {
             itemStore->add_row(CtStockIcon::at(i), std::to_string(i), "");
             if (static_cast<int>(nodeData.customIconId) == i) {
                 pathSelectIdx = pathCurrIdx;
@@ -385,7 +385,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
     fg_colorbutton->set_sensitive(not nodeData.foregroundRgb24.empty());
 
     auto c_icon_checkbutton = Gtk::manage(new Gtk::CheckButton{_("Use Selected Icon")});
-    c_icon_checkbutton->set_active(nodeData.customIconId > 0 and nodeData.customIconId < CtStockIcon::size());
+    c_icon_checkbutton->set_active(CtStockIcon::is_valid(nodeData.customIconId));
     auto c_icon_button = Gtk::manage(new Gtk::Button);
     int currCustomIconId = c_icon_checkbutton->get_active() ? nodeData.customIconId : pCtConfig->lastIconSel;
     c_icon_button->set_image(*pCtMainWin->new_managed_image_from_stock(CtStockIcon::at(currCustomIconId), Gtk::ICON_SIZE_BUTTON));
@@ -582,7 +582,7 @@ bool CtDialogs::node_prop_dialog(const Glib::ustring &title,
         auto itemStore = CtChooseDialogListStore::create();
         int pathCurrIdx{0};
         int pathSelectIdx{0};
-        for (const auto i : CtConst::NODE_CUSTOM_ICONS_ORDERED) {
+        for (const auto i : CtStockIcon::ordered()) {
             itemStore->add_row(CtStockIcon::at(i), std::to_string(i), "");
             if (static_cast<int>(nodeData.customIconId) == i) {
                 pathSelectIdx = pathCurrIdx;
