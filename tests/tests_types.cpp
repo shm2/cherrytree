@@ -181,3 +181,30 @@ TEST(TestTypesGroup, CtStockIcon)
 
     ASSERT_EQ(CtStockIcon::size(), CtConst::_NODE_CUSTOM_ICONS.size());
 }
+
+TEST(TestTypesGroup, CtUserIconRegistryStableIds)
+{
+    CtUserIconRegistry registry;
+    const int terraform = registry.register_filename("terraform.svg");
+    const int puppet = registry.register_filename("Puppet.SVG");
+    ASSERT_EQ(terraform, CtUserIconRegistry::first_id);
+    ASSERT_EQ(puppet, terraform + 1);
+    registry.mark_available(terraform);
+    ASSERT_STREQ(registry.available_icon(terraform), "ct-user-svg-32768");
+    ASSERT_EQ(registry.available_ids().size(), 1u);
+
+    CtUserIconRegistry restored;
+    ASSERT_TRUE(restored.deserialize(registry.serialize()));
+    // A missing file retains its reserved ID, but doesn't appear in the icon picker.
+    EXPECT_TRUE(restored.contains(terraform));
+    EXPECT_EQ(restored.available_icon(terraform), nullptr);
+    EXPECT_EQ(restored.register_filename("aaa.svg"), puppet + 1);
+    EXPECT_EQ(restored.register_filename("terraform.svg"), terraform);
+    EXPECT_EQ(restored.register_filename("../bad.svg"), 0);
+    EXPECT_EQ(restored.register_filename("not-a-vector.png"), 0);
+    const std::string before = restored.serialize();
+    EXPECT_FALSE(restored.deserialize("cherrytree-user-icons-v1\n32768\tone.svg\n32768\ttwo.svg\n"));
+    EXPECT_EQ(restored.serialize(), before);
+    EXPECT_FALSE(restored.deserialize("cherrytree-user-icons-v1\n65536\tbad.svg\n"));
+    EXPECT_EQ(restored.serialize(), before);
+}
