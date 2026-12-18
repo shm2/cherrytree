@@ -28,6 +28,7 @@ set(CT_SHARED_FILES
   ct_actions_view.cc
   ct_actions_help.cc
   ct_app.cc
+  ct_user_icons.cc
   ct_clipboard.cc
   ct_codebox.cc
   ct_config.cc
