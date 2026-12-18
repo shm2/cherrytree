@@ -210,7 +210,7 @@ Gtk::Widget* CtPrefDlg::build_tab_tree()
         auto itemStore = CtChooseDialogListStore::create();
         int pathCurrIdx{0};
         int pathSelectIdx{0};
-        for (const auto i : CtConst::NODE_CUSTOM_ICONS_ORDERED) {
+        for (const auto i : CtStockIcon::ordered()) {
             itemStore->add_row(CtStockIcon::at(i), std::to_string(i), "");
             if (i == _pConfig->defaultIconText) {
                 pathSelectIdx = pathCurrIdx;
